@@ -1,0 +1,86 @@
+import { useAuth } from "@/hooks/use-auth";
+import { useEffect } from "react";
+import { useLocation } from "wouter";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, FormProvider } from "react-hook-form";
+import { z } from "zod";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { insertUserSchema, InsertUser } from "@shared/schema";
+
+// Extend schema for login form (no role needed)
+const loginSchema = z.object({
+    username: z.string().min(1, "Username is required"),
+    password: z.string().min(1, "Password is required"),
+});
+
+// Registration schema
+const registerSchema = insertUserSchema.extend({
+    password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+export default function AuthPage() {
+    const { user, loginMutation } = useAuth();
+    const [_, setLocation] = useLocation();
+
+    useEffect(() => {
+        if (user) {
+            setLocation("/");
+        }
+    }, [user, setLocation]);
+
+    const loginForm = useForm<z.infer<typeof loginSchema>>({
+        resolver: zodResolver(loginSchema),
+        defaultValues: { username: "", password: "" },
+    });
+
+    return (
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+            <Card className="w-full max-w-md">
+                <CardHeader>
+                    <CardTitle className="text-2xl font-bold text-center">Quote Builder</CardTitle>
+                    <CardDescription className="text-center">
+                        Login to manage quotes and lanes
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <FormProvider {...loginForm}>
+                        <form onSubmit={loginForm.handleSubmit((data) => loginMutation.mutate(data))} className="space-y-4">
+                            <FormField
+                                control={loginForm.control}
+                                name="username"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Username</FormLabel>
+                                        <FormControl>
+                                            <Input {...field} placeholder="Enter username" />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={loginForm.control}
+                                name="password"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Password</FormLabel>
+                                        <FormControl>
+                                            <Input type="password" {...field} placeholder="Enter password" />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <Button type="submit" className="w-full" disabled={loginMutation.isPending}>
+                                {loginMutation.isPending ? "Logging in..." : "Login"}
+                            </Button>
+                        </form>
+                    </FormProvider>
+                </CardContent>
+            </Card>
+        </div>
+    );
+}
