@@ -70,6 +70,8 @@ export type AccessorialCharge = {
   notes: string;
   driverPay: number;
   ooBiziPay: number;
+  isPercentage?: boolean;
+  percentage?: number;
 };
 
 export type EquipmentItem = {
@@ -91,9 +93,10 @@ export const quotes = pgTable("quotes", {
   approvedBy: integer("approved_by").references(() => users.id),
   approvedAt: timestamp("approved_at"),
 
-  // Location overrides
+  // Location and product overrides
   originOverride: text("origin_override"),
   destinationOverride: text("destination_override"),
+  productOverride: text("product_override"),
 
   // Core trip parameters
   distance: numeric("distance"),
@@ -158,6 +161,7 @@ export type QuoteWithLane = Quote & {
   origin?: string | null;
   destination?: string | null;
   product?: string | null;
+  productOverride?: string | null;
 };
 
 // Quote Status Types

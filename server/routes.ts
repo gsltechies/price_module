@@ -326,7 +326,8 @@ export async function registerRoutes(
           });
         });
       } else if (extension === ".xlsx" || extension === ".xls") {
-        const workbook = XLSX.readFile(file.path);
+        const fileBuffer = fs.readFileSync(file.path);
+        const workbook = XLSX.read(fileBuffer, { type: "buffer" });
         const sheetName = workbook.SheetNames[0];
         records = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
       } else {

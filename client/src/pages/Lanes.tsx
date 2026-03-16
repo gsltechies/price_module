@@ -229,18 +229,18 @@ export default function Lanes() {
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label>Origin *</Label>
-          <Input
+          <LocationSearchInput
             value={formData.origin}
-            onChange={e => updateField("origin", e.target.value)}
+            onChange={v => updateField("origin", v)}
             placeholder="e.g. Toronto, ON"
             className="h-10"
           />
         </div>
         <div className="space-y-2">
           <Label>Destination *</Label>
-          <Input
+          <LocationSearchInput
             value={formData.destination}
-            onChange={e => updateField("destination", e.target.value)}
+            onChange={v => updateField("destination", v)}
             placeholder="e.g. Montreal, QC"
             className="h-10"
           />

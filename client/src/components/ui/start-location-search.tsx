@@ -23,9 +23,14 @@ export function LocationSearchInput({
     const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const lastPlaceIdRef = useRef("");
     const onChangeRef = useRef(onChange);
+    const setEditRef = useRef(setIsEditing);
+    const placeSelectedRef = useRef(false); // true when gmp-placeselect already fired
 
     // Keep onChange ref fresh
-    useEffect(() => { onChangeRef.current = onChange; }, [onChange]);
+    useEffect(() => { 
+        onChangeRef.current = onChange; 
+        setEditRef.current = setIsEditing;
+    }, [onChange, setIsEditing]);
 
     // Cleanup polling on unmount
     useEffect(() => {
@@ -84,10 +89,39 @@ export function LocationSearchInput({
                     const picker = new Ctor();
                     picker.placeholder = placeholder;
                     picker.classList.add("w-full");
-                    picker.addEventListener("gmp-places-select", async (evt: any) => {
-                        console.log("LocationSearchInput: gmp-places-select fired");
+                    picker.addEventListener("gmp-placeselect", async (evt: any) => {
+                        console.log("LocationSearchInput: gmp-placeselect fired");
+                        placeSelectedRef.current = true; // mark that a real selection happened
                         await handlePlaceSelect(evt.place);
                     });
+                    
+                    // Capture raw typed input on blur ONLY if no Google place was selected
+                    picker.addEventListener("focusout", () => {
+                        setTimeout(() => {
+                           if (placeSelectedRef.current) {
+                               // A real place was selected via dropdown — don't overwrite it
+                               placeSelectedRef.current = false;
+                               return;
+                           }
+                           const rawVal = picker.inputValue;
+                           if (rawVal) {
+                               onChangeRef.current(rawVal);
+                           }
+                        }, 300);
+                    });
+                    
+                    // Sync on enter key for manual text entry
+                    picker.addEventListener("keydown", (evt: KeyboardEvent) => {
+                        if (evt.key === "Enter") {
+                            if (!placeSelectedRef.current) {
+                                const rawVal = picker.inputValue;
+                                if (rawVal) {
+                                    onChangeRef.current(rawVal);
+                                }
+                            }
+                        }
+                    });
+
                     pickerRef.current = picker;
                 }
 
